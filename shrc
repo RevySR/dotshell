@@ -137,3 +137,8 @@ fi
 if [ -f "$HOME/.local.sh" ]; then
   . "$HOME/.local.sh"
 fi
+
+# Login-shell MOTD check on Debian-like hosts (after PATH and ~/.local.sh load)
+if [ "${_DOTSHELL_DEBIAN_LIKE:-0}" = "1" ] && typeset -f _dotshell_deb_motd >/dev/null 2>&1; then
+  _dotshell_deb_motd
+fi

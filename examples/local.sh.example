@@ -9,3 +9,6 @@
 
 # Open Build Service default project (used by osc_local_build in sh/common.sh)
 # export OSC_DEFAULT_PROJECT="home:your_username"
+
+# Silence login-shell MOTD hint for missing Debian packaging packages on servers
+# export DOTSHELL_NO_MOTD=1
