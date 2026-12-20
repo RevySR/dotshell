@@ -100,6 +100,12 @@ case "${OSTYPE:-$(uname -s)}" in
     ;;
 esac
 
+# b4 patch tool
+if [ -f "$SHELL_HOME/tools/b4/b4.sh" ]; then
+  export SCRIPT_TOP="$SHELL_HOME/tools/b4/"
+  alias b4="$SHELL_HOME/tools/b4_fix.sh"
+fi
+
 # Standard user & sbin paths
 _dotshell_path_prepend "$HOME/.local/bin"
 _dotshell_path_append "/usr/local/sbin"
