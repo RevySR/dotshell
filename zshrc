@@ -30,7 +30,19 @@ zinit snippet OMZL::theme-and-appearance.zsh
 (( $+functions[svn_prompt_info] )) || svn_prompt_info() {}
 zinit snippet OMZT::ys.zsh-theme
 
-# ssh agent
+# ssh agent (synchronous so SSH_AUTH_SOCK is ready immediately; prefer 1Password)
+if [[ -z "${SSH_AUTH_SOCK:-}" || ! -S "$SSH_AUTH_SOCK" ]]; then
+  for _1p_sock in \
+    "$HOME/.1password/agent.sock" \
+    "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+  do
+    if [[ -S "$_1p_sock" ]]; then
+      export SSH_AUTH_SOCK="$_1p_sock"
+      break
+    fi
+  done
+  unset _1p_sock
+fi
 zstyle :omz:plugins:ssh-agent agent-forwarding yes
 zinit snippet OMZP::ssh-agent/ssh-agent.plugin.zsh
 

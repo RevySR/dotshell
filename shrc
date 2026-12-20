@@ -49,6 +49,7 @@ fi
 
 # Core cross-platform modules
 . "$SHELL_HOME/sh/common.sh"
+. "$SHELL_HOME/sh/ssh.sh"
 
 # OS & distro dispatch
 _DOTSHELL_DEBIAN_LIKE=0
