@@ -7,3 +7,6 @@
 [submodule "tools/pyenv"]
 	path = tools/pyenv
 	url = https://github.com/pyenv/pyenv.git
+[submodule "tools/tpm"]
+	path = tools/tpm
+	url = https://github.com/tmux-plugins/tpm.git
