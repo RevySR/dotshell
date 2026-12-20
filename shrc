@@ -1,0 +1,130 @@
+# dotshell shared entry - compatible with both Bash (3.2+) and Zsh
+# Supports Linux, macOS (Darwin), and FreeBSD.
+
+if [ -n "${ZSH_VERSION:-}" ]; then
+  eval 'SHELL_HOME=${${(%):-%x}:A:h}'
+elif [ -n "${BASH_VERSION:-}" ]; then
+  _ds_src="${BASH_SOURCE[0]}"
+  while [ -L "$_ds_src" ]; do
+    _ds_dir="$(cd -P -- "$(dirname -- "$_ds_src")" && pwd -P)"
+    _ds_src="$(readlink "$_ds_src")"
+    case "$_ds_src" in
+      /*) ;;
+      *) _ds_src="$_ds_dir/$_ds_src" ;;
+    esac
+  done
+  SHELL_HOME="$(cd -P -- "$(dirname -- "$_ds_src")" && pwd -P)"
+  unset _ds_src _ds_dir
+fi
+export SHELL_HOME
+export MY_ZSH="$SHELL_HOME"
+
+# Deduplicated PATH helpers (POSIX-safe for Bash & Zsh)
+_dotshell_path_prepend() {
+  [ -n "$1" ] || return 0
+  case ":$PATH:" in
+    *":$1:"*) ;;
+    *) PATH="$1${PATH:+:$PATH}" ;;
+  esac
+}
+
+_dotshell_path_append() {
+  [ -n "$1" ] || return 0
+  case ":$PATH:" in
+    *":$1:"*) ;;
+    *) PATH="${PATH:+$PATH:}$1" ;;
+  esac
+}
+
+# Register Zsh completions safely both before compinit (zinit turbo) and after
+if [ -n "${ZSH_VERSION:-}" ]; then
+  zcompdef() {
+    if typeset -f compdef >/dev/null 2>&1; then
+      compdef "$@"
+    elif typeset -f zicompdef >/dev/null 2>&1; then
+      zicompdef "$@"
+    fi
+  }
+fi
+
+# Core cross-platform modules
+. "$SHELL_HOME/sh/common.sh"
+
+# OS & distro dispatch
+_DOTSHELL_DEBIAN_LIKE=0
+case "${OSTYPE:-$(uname -s)}" in
+  linux*|Linux*)
+    _ds_id=""
+    _ds_id_like=""
+    if [ -r /etc/os-release ]; then
+      while IFS='=' read -r _ds_k _ds_v; do
+        _ds_v="${_ds_v#\"}"
+        _ds_v="${_ds_v%\"}"
+        case "$_ds_k" in
+          ID) _ds_id="$_ds_v" ;;
+          ID_LIKE) _ds_id_like="$_ds_v" ;;
+        esac
+      done < /etc/os-release
+      unset _ds_k _ds_v
+    elif command -v lsb_release >/dev/null 2>&1; then
+      _ds_id="$(lsb_release -si 2>/dev/null)"
+    fi
+
+    case "$_ds_id" in
+      [Gg]entoo)
+        umask 022
+        [ -e /etc/profile.env ] && . /etc/profile.env
+        for _ds_sh in /etc/profile.d/*.sh; do
+          [ -r "$_ds_sh" ] && . "$_ds_sh"
+        done
+        unset _ds_sh
+        . "$SHELL_HOME/sh/gentoo.sh"
+        ;;
+      *)
+        case " $_ds_id $_ds_id_like " in
+          *[Dd]ebian*|*[Uu]buntu*|*[Dd]eepin*)
+            _DOTSHELL_DEBIAN_LIKE=1
+            ;;
+          *)
+            if [ -f /etc/debian_version ]; then
+              _DOTSHELL_DEBIAN_LIKE=1
+            fi
+            ;;
+        esac
+        ;;
+    esac
+    unset _ds_id _ds_id_like
+    ;;
+  freebsd*|FreeBSD*)
+    . "$SHELL_HOME/sh/freebsd.sh"
+    ;;
+esac
+
+# Standard user & sbin paths
+_dotshell_path_prepend "$HOME/.local/bin"
+_dotshell_path_append "/usr/local/sbin"
+_dotshell_path_append "/usr/sbin"
+_dotshell_path_append "/sbin"
+export PATH
+
+# fnm (Node version manager - Linux/FreeBSD & macOS paths)
+for _ds_fnm in "$HOME/.local/share/fnm" "$HOME/Library/Application Support/fnm"; do
+  if [ -d "$_ds_fnm" ]; then
+    _dotshell_path_prepend "$_ds_fnm"
+    export PATH
+    break
+  fi
+done
+unset _ds_fnm
+if command -v fnm >/dev/null 2>&1; then
+  if [ -n "${ZSH_VERSION:-}" ]; then
+    eval "$(fnm env --shell zsh)"
+  elif [ -n "${BASH_VERSION:-}" ]; then
+    eval "$(fnm env --shell bash)"
+  fi
+fi
+
+# Machine-local overrides (loaded by both Bash and Zsh)
+if [ -f "$HOME/.local.sh" ]; then
+  . "$HOME/.local.sh"
+fi
