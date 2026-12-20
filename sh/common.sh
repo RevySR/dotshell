@@ -25,3 +25,17 @@ hide_git_info() {
   git config --add oh-my-zsh.hide-status 1
 }
 
+# OBS local build helper
+# Usage: osc_local_build [project] [package] <repo> <arch> <spec> ...
+osc_local_build() {
+  local default_proj="${OSC_DEFAULT_PROJECT:-home:${USER:-$(id -un)}}"
+  local project="${1:-$default_proj}"
+  local pkgname="${2:-$(basename "$PWD")}"
+  if [ $# -ge 2 ]; then
+    shift 2
+  else
+    shift $#
+  fi
+  osc init "$project" "$pkgname"
+  osc build --local-package --no-verify "$@"
+}

@@ -1,0 +1,11 @@
+# Copy to ~/.local.sh and customize.
+# Loaded automatically by ~/.shell/shrc in both Bash and Zsh.
+
+# Debian packaging (used by gbp_sbuild / bunstable / bbpo / bexp in sh/debian.sh)
+# export DEBEMAIL="you@example.org"
+# export DEBFULLNAME="Your Name"
+# export GBP_KEYID="YOUR_PGP_FINGERPRINT"
+# export GBP_BPO_DIST="trixie-backports"
+
+# Open Build Service default project (used by osc_local_build in sh/common.sh)
+# export OSC_DEFAULT_PROJECT="home:your_username"

@@ -51,6 +51,7 @@ fi
 . "$SHELL_HOME/sh/common.sh"
 . "$SHELL_HOME/sh/ssh.sh"
 . "$SHELL_HOME/sh/cross.sh"
+. "$SHELL_HOME/sh/debian.sh"
 
 # OS & distro dispatch
 _DOTSHELL_DEBIAN_LIKE=0
