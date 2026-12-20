@@ -24,7 +24,20 @@ rm -f "$HOME/.zshrc"
 ln -s "$REPO_DIR/zshrc" "$HOME/.zshrc"
 printf 'Linked %s/.zshrc -> %s/zshrc\n' "$HOME" "$REPO_DIR"
 
-# 3. Link ~/.bashrc -> <repo>/bashrc on Linux & FreeBSD (macOS uses Zsh directly)
+# 3. Link the Linux-only sbuild configuration.
+if [ "$(uname -s)" = "Linux" ] && [ -f "$REPO_DIR/sbuild/config.pl" ]; then
+  SBUILD_CONFIG_DIR="$HOME/.config/sbuild"
+  mkdir -p "$SBUILD_CONFIG_DIR"
+  if [ -f "$SBUILD_CONFIG_DIR/config.pl" ] && [ ! -L "$SBUILD_CONFIG_DIR/config.pl" ] && [ ! -e "$SBUILD_CONFIG_DIR/config.pl.bak" ]; then
+    mv "$SBUILD_CONFIG_DIR/config.pl" "$SBUILD_CONFIG_DIR/config.pl.bak"
+    printf 'Backed up existing ~/.config/sbuild/config.pl -> ~/.config/sbuild/config.pl.bak\n'
+  fi
+  rm -f "$SBUILD_CONFIG_DIR/config.pl"
+  ln -s "$REPO_DIR/sbuild/config.pl" "$SBUILD_CONFIG_DIR/config.pl"
+  printf 'Linked %s/.config/sbuild/config.pl -> %s/sbuild/config.pl\n' "$HOME" "$REPO_DIR"
+fi
+
+# 4. Link ~/.bashrc -> <repo>/bashrc on Linux & FreeBSD (macOS uses Zsh directly)
 if [ "$(uname -s)" != "Darwin" ]; then
   if [ -f "$HOME/.bashrc" ] && [ ! -L "$HOME/.bashrc" ] && [ ! -e "$HOME/.bashrc.bak" ]; then
     mv "$HOME/.bashrc" "$HOME/.bashrc.bak"

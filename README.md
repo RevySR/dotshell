@@ -44,3 +44,10 @@ TPM is tracked as `tools/tpm`. TPM installs the remaining tmux plugins under
 The local tmux prefix is `C-a`. A bare `C-b` passes through SSH to a remote
 tmux server using the default prefix. `C-a C-a` forwards `C-a`, and `C-a C-b`
 forwards `C-b`.
+
+## Linux sbuild configuration
+
+On Linux, `init.sh` links `sbuild/config.pl` to
+`~/.config/sbuild/config.pl`. A regular existing config is preserved as
+`~/.config/sbuild/config.pl.bak` before the link is created. FreeBSD and macOS
+do not create this link.
