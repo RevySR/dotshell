@@ -21,7 +21,7 @@ All changes in this repository **must** satisfy the following OS and shell compa
   - Loads Zinit, Oh-My-Zsh snippets/plugins, macOS plugins (`omz-macos` via `git sparse-checkout` instead of deprecated GitHub `svn`, plus `brew`), and sources `shrc`.
   - Note: GitHub permanently shut down Subversion (`svn`) support; never use `zinit ice svn` for GitHub multi-file subdirectories—use a blobless partial clone (`cloneopts"--filter=blob:none --no-checkout"`) with `git sparse-checkout set --cone` and `nocompile"!"` instead.
 - `bashrc` — **Bash-only** entry point for Linux & FreeBSD (`~/.bashrc -> ~/.shell/bashrc`).
-  - Configures prompt, programmable completion (Linux & FreeBSD `bash-completion` paths), history (`100k`/`200k` + `_history_sync` `PROMPT_COMMAND`), and sources `shrc`.
+  - Configures prompt, programmable completion (Linux & FreeBSD `bash-completion` paths), history (`HISTSIZE=1000000`, `HISTFILESIZE=1000000` + `_history_sync` `PROMPT_COMMAND`), and sources `shrc`.
 - `shrc` & `sh/*.sh` — **Bash + Zsh shared layer**.
   - Every file under `shrc` and `sh/*.sh` is sourced by **both** Zsh (Linux/FreeBSD/macOS) and Bash (Linux/FreeBSD).
   - Do **not** use Zsh-only syntax (`(( $+commands[...] ))`, `${0:h:A}`, `if [[ ... ]] { ... }`, unguarded `setopt`, unguarded `compdef`) directly in `shrc` or `sh/*.sh` without guarding or `eval` shielding so Bash parses and runs cleanly.

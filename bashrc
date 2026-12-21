@@ -76,8 +76,8 @@ if ! shopt -oq posix; then
 fi
 
 # Bash 历史记录
-HISTSIZE=100000
-HISTFILESIZE=200000
+HISTSIZE=1000000
+HISTFILESIZE=1000000
 HISTCONTROL=ignoreboth
 HISTIGNORE='ls:ll:la:l:pwd:clear:history:exit'
 HISTTIMEFORMAT='%Y-%m-%d %H:%M:%S '

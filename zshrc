@@ -25,6 +25,8 @@ zinit snippet OMZL::async_prompt.zsh
 zinit snippet OMZL::git.zsh
 zinit snippet OMZL::completion.zsh
 zinit snippet OMZL::history.zsh
+HISTSIZE=1000000
+SAVEHIST=1000000
 zinit snippet OMZL::theme-and-appearance.zsh
 # Stub svn_prompt_info required by ys.zsh-theme without spawning `svn info`
 (( $+functions[svn_prompt_info] )) || svn_prompt_info() {}
