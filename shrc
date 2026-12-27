@@ -58,6 +58,8 @@ fi
 _DOTSHELL_DEBIAN_LIKE=0
 case "${OSTYPE:-$(uname -s)}" in
   linux*|Linux*)
+    alias install-udev='"$SHELL_HOME/udev/install.sh"'
+
     _ds_id=""
     _ds_id_like=""
     if [ -r /etc/os-release ]; then

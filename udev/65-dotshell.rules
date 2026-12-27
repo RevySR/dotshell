@@ -1,0 +1,84 @@
+# Managed by dotshell. Edit udev/65-dotshell.rules and run install-udev.
+#
+# Access policy for the devices listed below (mode 0660)
+# - Serial ports belong to dialout. A group ACL also grants plugdev read/write
+#   access to these ports without granting access to every dialout device.
+# - USB device nodes, hidraw, video and K230 block nodes belong to plugdev.
+# - uaccess also grants the active local user read/write access to all
+#   matched nodes, including raw K230 UMS disks and partitions.
+#
+# Run after 60-persistent-storage.rules and before 73-seat-late.rules.
+ACTION=="remove", GOTO="dotshell_end"
+SUBSYSTEM=="tty", GOTO="dotshell_tty"
+SUBSYSTEM=="video4linux", GOTO="dotshell_video"
+
+# K230 U-Boot USB mass storage.
+SUBSYSTEM=="block", ENV{ID_BUS}=="usb", ENV{ID_VENDOR_ID}=="1209", ENV{ID_MODEL_ID}=="0001", GOTO="dotshell_uaccess"
+
+# HID feature reports for MultiProbe funprog and Live Gamer Ultra 2.1 RGB.
+SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ATTRS{idVendor}=="cafe", ATTRS{idProduct}=="4012", GOTO="dotshell_uaccess"
+SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ATTRS{idVendor}=="07ca", ATTRS{idProduct}=="d553", GOTO="dotshell_uaccess"
+
+# USB device nodes only. Skip individual interfaces.
+SUBSYSTEM!="usb", GOTO="dotshell_end"
+ENV{DEVTYPE}!="usb_device", GOTO="dotshell_end"
+
+# Allwinner FEL. Disable autosuspend when supported before granting access.
+ATTR{idVendor}=="1f3a", ATTR{idProduct}=="efe8", TEST=="power/autosuspend", ATTR{power/autosuspend}="-1"
+ATTR{idVendor}=="1f3a", ATTR{idProduct}=="efe8", GOTO="dotshell_uaccess"
+
+# SEGGER J-Link.
+ATTR{idVendor}=="1366", ATTR{idProduct}=="0105", GOTO="dotshell_uaccess"
+# CK-Link Pro (b200) and firmware update mode (b201).
+ATTR{idVendor}=="c510|32bf", ATTR{idProduct}=="b200|b201", GOTO="dotshell_uaccess"
+# T-Head CKLink-Lite (b210) and firmware update mode (b211).
+ATTR{idVendor}=="32bf", ATTR{idProduct}=="b210|b211", GOTO="dotshell_uaccess"
+# Slogic CKLink and DAP.
+ATTR{idVendor}=="42bf", ATTR{idProduct}=="b210", GOTO="dotshell_uaccess"
+ATTR{idVendor}=="d6e7", ATTR{idProduct}=="3507", GOTO="dotshell_uaccess"
+
+# WCH-Link RISC-V (8010) and ARM DAP (8012).
+ATTR{idVendor}=="1a86", ATTR{idProduct}=="8010|8012", GOTO="dotshell_uaccess"
+# WCH-LinkE factory IAP and chip USB ISP.
+ATTR{idVendor}=="4348|1a86", ATTR{idProduct}=="55e0", GOTO="dotshell_uaccess"
+# WCH-LinkE MultiProbe CMSIS-DAP, CK-Link and funprog.
+ATTR{idVendor}=="cafe", ATTR{idProduct}=="4010|4011|4012", GOTO="dotshell_uaccess"
+# WCH CH347 (55de), CH9102 (55d4) and CH344 (55d5).
+ATTR{idVendor}=="1a86", ATTR{idProduct}=="55de|55d4|55d5", GOTO="dotshell_uaccess"
+# FTDI FT232 (6001) and FT2232 (6010).
+ATTR{idVendor}=="0403", ATTR{idProduct}=="6001|6010", GOTO="dotshell_uaccess"
+
+# TH1520 USB boot and SpacemiT K1 USB download.
+ATTR{idVendor}=="1234", ATTR{idProduct}=="8888", GOTO="dotshell_uaccess"
+ATTR{idVendor}=="361c", ATTR{idProduct}=="1001", GOTO="dotshell_uaccess"
+
+# Live Gamer Ultra 2.1 RGB only. Standard video and sound rules handle 07ca:2553.
+ATTR{idVendor}=="07ca", ATTR{idProduct}=="d553", GOTO="dotshell_uaccess"
+GOTO="dotshell_end"
+
+LABEL="dotshell_tty"
+# SEGGER J-Link virtual COM port (CDC ACM).
+KERNEL=="ttyACM[0-9]*", ATTRS{idVendor}=="1366", ATTRS{idProduct}=="0105", GOTO="dotshell_serial"
+KERNEL!="ttyACM[0-9]*|ttyUSB[0-9]*", GOTO="dotshell_end"
+# Silicon Labs CP210x.
+ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", GOTO="dotshell_serial"
+# WCH CH347, CH9102, CH344 and CH340 (7523).
+ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55de|55d4|55d5|7523", GOTO="dotshell_serial"
+# FTDI FT232 and FT2232.
+ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001|6010", GOTO="dotshell_serial"
+GOTO="dotshell_end"
+
+LABEL="dotshell_video"
+# AVerMedia 313Pro and MacroSilicon MS2130.
+ATTRS{idVendor}=="07ca", ATTRS{idProduct}=="3132", GOTO="dotshell_uaccess"
+ATTRS{idVendor}=="345f", ATTRS{idProduct}=="2130", GOTO="dotshell_uaccess"
+GOTO="dotshell_end"
+
+LABEL="dotshell_serial"
+GROUP="dialout", MODE="0660", TAG+="uaccess", RUN+="/usr/bin/setfacl -m g:plugdev:rw $devnode"
+GOTO="dotshell_end"
+
+LABEL="dotshell_uaccess"
+GROUP="plugdev", MODE="0660", TAG+="uaccess"
+
+LABEL="dotshell_end"

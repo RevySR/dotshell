@@ -51,3 +51,18 @@ On Linux, `init.sh` links `sbuild/config.pl` to
 `~/.config/sbuild/config.pl`. A regular existing config is preserved as
 `~/.config/sbuild/config.pl.bak` before the link is created. FreeBSD and macOS
 do not create this link.
+
+## Linux udev rules
+
+Run `install-udev` in Bash or Zsh to install or refresh
+`/etc/udev/rules.d/65-dotshell.rules`. The command uses sudo when needed,
+reloads udev and waits for matching devices to process a change event.
+You can keep the devices connected.
+
+The rules require the `plugdev` and `dialout` groups and `/usr/bin/setfacl`
+(from the `acl` package on Debian). See the access policy and device list
+in [65-dotshell.rules](udev/65-dotshell.rules).
+
+Check the current shell with `id -nG`. If you just joined `plugdev`, run
+`newgrp plugdev` to open a shell with that primary group. Existing tmux
+servers keep their original groups, including for new panes.
